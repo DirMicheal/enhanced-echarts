@@ -52,7 +52,7 @@ const LAYOUT_ATTRS = [
 const pathForLineWidth = new graphic.Circle();
 
 type ItemModel = Model<PictorialBarDataItemOption> & {
-    getAnimationDelayParams(path: any): {index: number, count: number}
+    getAnimationDelayParams(path: PictorialSymbol): {index: number, count: number}
     isAnimationEnabled(): boolean
 };
 type RectShape = graphic.Rect['shape'];

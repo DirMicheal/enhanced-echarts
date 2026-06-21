@@ -71,6 +71,7 @@ import Element from 'zrender/src/Element';
 import { getSectorCornerRadius } from '../helper/sectorHelper';
 import { getIncrementalId } from '../../util/model';
 import { SERIES_TYPE_BAR } from '../../layout/barCommon';
+import { BarRectWithDataIndex } from './types';
 
 const mathMax = Math.max;
 const mathMin = Math.min;
@@ -304,7 +305,7 @@ class BarView extends ChartView {
                     );
                 }
                 else {
-                    initProps(el, {shape: layout} as any, seriesModel, dataIndex);
+                    initProps(el, {shape: layout} as Parameters<typeof initProps>[1], seriesModel, dataIndex);
                 }
 
                 data.setItemGraphicEl(dataIndex, el);
@@ -426,7 +427,7 @@ class BarView extends ChartView {
                 else {
                     updateProps(el, {
                         shape: layout
-                    } as any, seriesModel, newIndex, null);
+                    } as Parameters<typeof updateProps>[1], seriesModel, newIndex, null);
                 }
 
                 data.setItemGraphicEl(newIndex, el);
@@ -776,8 +777,8 @@ const elementCreator: {
         const rect = new Rect({
             shape: extend({}, layout),
             z2: 1
-        });
-        (rect as any).__dataIndex = newIndex;
+        }) as BarRectWithDataIndex;
+        rect.__dataIndex = newIndex;
 
         rect.name = 'item';
 
@@ -894,9 +895,9 @@ function updateRealtimeAnimation(
     }, axisAnimationModel, newIndex);
 }
 
-function checkPropertiesNotValid<T extends Record<string, any>>(obj: T, props: readonly (keyof T)[]) {
+function checkPropertiesNotValid<T extends object>(obj: T, props: readonly (keyof T)[]) {
     for (let i = 0; i < props.length; i++) {
-        if (!isFinite(obj[props[i]])) {
+        if (!isFinite(obj[props[i]] as unknown as number)) {
             return true;
         }
     }
@@ -906,7 +907,11 @@ function checkPropertiesNotValid<T extends Record<string, any>>(obj: T, props: r
 
 const rectPropties = ['x', 'y', 'width', 'height'] as const;
 const polarPropties = ['cx', 'cy', 'r', 'startAngle', 'endAngle'] as const;
-const isValidLayout: Record<'cartesian2d' | 'polar', (layout: RectLayout | SectorLayout) => boolean> = {
+interface LayoutValidators {
+    cartesian2d: (layout: RectLayout) => boolean
+    polar: (layout: SectorLayout) => boolean
+}
+const isValidLayout: LayoutValidators = {
     cartesian2d(layout: RectLayout) {
         return !checkPropertiesNotValid(layout, rectPropties);
     },
@@ -1263,9 +1268,16 @@ function createBackgroundEl(
     isHorizontalOrRadial: boolean,
     layout: SectorLayout | RectLayout
 ): Rect | Sector {
-    const ElementClz = coord.type === 'polar' ? Sector : Rect;
-    return new ElementClz({
-        shape: createBackgroundShape(isHorizontalOrRadial, layout, coord) as any,
+    const shape = createBackgroundShape(isHorizontalOrRadial, layout, coord);
+    if (coord.type === 'polar') {
+        return new Sector({
+            shape: shape as SectorShape,
+            silent: true,
+            z2: 0
+        });
+    }
+    return new Rect({
+        shape: shape as RectShape,
         silent: true,
         z2: 0
     });

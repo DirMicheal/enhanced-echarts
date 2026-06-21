@@ -31,9 +31,11 @@ import {
     CallbackDataParams
 } from '../../util/types';
 import type Cartesian2D from '../../coord/cartesian/Cartesian2D';
+import type GlobalModel from '../../model/Global';
 import { inheritDefaultOption } from '../../util/component';
 import tokens from '../../visual/tokens';
 import { SERIES_TYPE_PICTORIAL_BAR } from '../../layout/barCommon';
+import { SymbolType, CursorType, CoordinateSystemType } from './types';
 
 export interface PictorialBarStateOption {
     itemStyle?: ItemStyleOption
@@ -44,7 +46,7 @@ interface PictorialBarSeriesSymbolOption {
     /**
      * Customized bar shape
      */
-    symbol?: string
+    symbol?: SymbolType
     /**
      * Can be ['100%', '100%'], null means auto.
      * The percent will be relative to category width. If no repeat.
@@ -109,7 +111,7 @@ export interface PictorialBarDataItemOption extends PictorialBarSeriesSymbolOpti
 
     z?: number
 
-    cursor?: string
+    cursor?: CursorType
 }
 
 export interface PictorialBarSeriesOption
@@ -119,7 +121,7 @@ export interface PictorialBarSeriesOption
 
     type?: 'pictorialBar'
 
-    coordinateSystem?: 'cartesian2d'
+    coordinateSystem?: Extract<CoordinateSystemType, 'cartesian2d'>
 
     data?: (PictorialBarDataItemOption | OptionDataValue | OptionDataValue[])[]
 
@@ -177,10 +179,10 @@ class PictorialBarSeriesModel extends BaseBarSeriesModel<PictorialBarSeriesOptio
         }
     });
 
-    getInitialData(option: PictorialBarSeriesOption) {
-        // Disable stack.
-        (option as any).stack = null;
-        return super.getInitialData.apply(this, arguments as any);
+    getInitialData(option: PictorialBarSeriesOption, ecModel: GlobalModel) {
+        const stackableOption = option as PictorialBarSeriesOption & { stack: unknown };
+        stackableOption.stack = null;
+        return super.getInitialData(option, ecModel);
     }
 }
 

@@ -41,6 +41,7 @@ import { preparePipelineContext } from '../../util/model';
 import type { Pipeline } from '../../core/Scheduler';
 import type ChartView from '../../view/Chart';
 import { SERIES_TYPE_BAR } from '../../layout/barCommon';
+import { CursorType, CoordinateSystemType } from './types';
 
 type PolarBarLabelPositionExtra = 'start' | 'insideStart' | 'middle' | 'end' | 'insideEnd';
 export type PolarBarLabelPosition = SeriesLabelOption['position'] | PolarBarLabelPositionExtra;
@@ -66,7 +67,7 @@ export interface BarItemStyleOption<TCbParams = never> extends ItemStyleOption<T
 export interface BarDataItemOption extends BarStateOption,
     StatesOptionMixin<BarStateOption, BarStatesMixin>,
     OptionDataItemObject<OptionDataValue> {
-    cursor?: string
+    cursor?: CursorType
 }
 
 export interface BarSeriesOption
@@ -76,7 +77,7 @@ export interface BarSeriesOption
 
     type?: 'bar'
 
-    coordinateSystem?: 'cartesian2d' | 'polar'
+    coordinateSystem?: CoordinateSystemType
 
     clip?: boolean
 
