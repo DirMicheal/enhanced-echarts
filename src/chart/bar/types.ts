@@ -17,8 +17,6 @@
 * under the License.
 */
 
-import type { Rect } from '../../util/graphic';
-
 export type BuiltinSymbolType =
     | 'circle'
     | 'rect'
@@ -45,7 +43,9 @@ export type EmptyPrefixSymbolType =
 type PathPrefix = `path://${string}`;
 type ImagePrefix = `image://${string}`;
 
-export type SymbolType = BuiltinSymbolType | EmptyPrefixSymbolType | PathPrefix | ImagePrefix;
+type KnownSymbolType = BuiltinSymbolType | EmptyPrefixSymbolType | PathPrefix | ImagePrefix;
+
+export type SymbolType = KnownSymbolType | (string & {});
 
 export type CSSCursorType =
     | 'auto'
@@ -85,13 +85,6 @@ export type CSSCursorType =
     | 'zoom-in'
     | 'zoom-out';
 
-type CustomCursorURL = `url(${string})`;
-type CustomCursorWithFallback = `${CustomCursorURL} ${number} ${number}, ${CSSCursorType}`;
-
-export type CursorType = CSSCursorType | CustomCursorURL | CustomCursorWithFallback;
+export type CursorType = CSSCursorType | (string & {});
 
 export type CoordinateSystemType = 'cartesian2d' | 'polar';
-
-export interface BarRectWithDataIndex extends Rect {
-    __dataIndex: number
-}

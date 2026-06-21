@@ -71,7 +71,6 @@ import Element from 'zrender/src/Element';
 import { getSectorCornerRadius } from '../helper/sectorHelper';
 import { getIncrementalId } from '../../util/model';
 import { SERIES_TYPE_BAR } from '../../layout/barCommon';
-import { BarRectWithDataIndex } from './types';
 
 const mathMax = Math.max;
 const mathMin = Math.min;
@@ -777,8 +776,7 @@ const elementCreator: {
         const rect = new Rect({
             shape: extend({}, layout),
             z2: 1
-        }) as BarRectWithDataIndex;
-        rect.__dataIndex = newIndex;
+        });
 
         rect.name = 'item';
 
@@ -908,16 +906,16 @@ function checkPropertiesNotValid<T extends object>(obj: T, props: readonly (keyo
 const rectPropties = ['x', 'y', 'width', 'height'] as const;
 const polarPropties = ['cx', 'cy', 'r', 'startAngle', 'endAngle'] as const;
 interface LayoutValidators {
-    cartesian2d: (layout: RectLayout) => boolean
-    polar: (layout: SectorLayout) => boolean
+    cartesian2d: (layout: RectLayout | SectorLayout) => boolean
+    polar: (layout: RectLayout | SectorLayout) => boolean
 }
 const isValidLayout: LayoutValidators = {
-    cartesian2d(layout: RectLayout) {
-        return !checkPropertiesNotValid(layout, rectPropties);
+    cartesian2d(layout) {
+        return !checkPropertiesNotValid(layout as RectLayout, rectPropties);
     },
 
-    polar(layout: SectorLayout) {
-        return !checkPropertiesNotValid(layout, polarPropties);
+    polar(layout) {
+        return !checkPropertiesNotValid(layout as SectorLayout, polarPropties);
     }
 } as const;
 
